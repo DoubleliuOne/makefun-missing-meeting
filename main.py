@@ -13,12 +13,21 @@ EXCUSE = (
 )
 
 MAX_CHARS = 150
+MAX_WORDS = 20
 
 
 def validate(text: str) -> str:
-    """Return text unchanged if it satisfies the one-sentence gate."""
+    """Return text unchanged if it satisfies the bounty gate.
+
+    The gate allows 1..150 characters, and the task itself caps the
+    excuse at one sentence of at most 20 words, so check both: a
+    future edit that lengthens the joke fails here instead of at
+    grading time.
+    """
     if not 1 <= len(text) <= MAX_CHARS:
         raise ValueError("line length outside the gate's 1..150 window")
+    if len(text.split()) > MAX_WORDS:
+        raise ValueError("excuse exceeds the task's 20-word cap")
     if "\n" in text or text != text.strip():
         raise ValueError("line must be a single trimmed sentence")
     return text
